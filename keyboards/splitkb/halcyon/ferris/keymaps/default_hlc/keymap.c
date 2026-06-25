@@ -23,16 +23,6 @@ enum custom_keycodes {
     LEAD_EXIT,
     LEAD_VOICE,
     LEAD_TABS,
-    TABS_1,
-    TABS_2,
-    TABS_3,
-    TABS_4,
-    TABS_5,
-    TABS_6,
-    TABS_7,
-    TABS_8,
-    TABS_9,
-    TABS_0,
 };
 
 // NUM WORD state variables
@@ -135,7 +125,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     ),
     [_TABS] = LAYOUT_ferris_hlc(
         LEAD_EXIT, KC_NO, KC_NO, KC_NO, KC_NO,     KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
-        TABS_7, TABS_5, TABS_3, TABS_1, TABS_9, TABS_8, TABS_0, TABS_2, TABS_4, TABS_6,
+        G(KC_7), G(KC_5), G(KC_3), G(KC_1), G(KC_9), G(KC_8), G(KC_0), G(KC_2), G(KC_4), G(KC_6),
         KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,            KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
                 KC_NO,   KC_NO,                          KC_NO,   KC_NO,
         KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,            KC_NO, KC_NO, KC_NO, KC_NO, KC_NO
@@ -226,14 +216,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 return false; // блокируем стандартный hold
             }
             return true; // Return true for normal processing of tap keycode
-        case TABS_1 ... TABS_0: {
-            static const uint8_t tab_nums[] = {KC_1, KC_2, KC_3, KC_4, KC_5, KC_6, KC_7, KC_8, KC_9, KC_0};
-            if (record->event.pressed) {
-                tap_code16(G(tab_nums[keycode - TABS_1]));
-                layer_move(_QWERTY);
-            }
-            return false;
-        }
         case LT(_WIN, KC_J):
             if (!record->tap.count) {
                 if (record->event.pressed) {
@@ -257,6 +239,13 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             }
             numword_enabled = false;
             layer_off(_NUM);
+            return false;
+        }
+    }
+
+    if (layer_state_is(_TABS)) {
+        if (!record->event.pressed) {
+            layer_move(_QWERTY);
             return false;
         }
     }
