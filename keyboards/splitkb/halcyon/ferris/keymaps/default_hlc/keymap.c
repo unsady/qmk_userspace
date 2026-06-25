@@ -124,7 +124,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,          KC_NO, KC_NO, KC_NO, KC_NO, KC_NO
     ),
     [_TABS] = LAYOUT_ferris_hlc(
-        LEAD_EXIT, KC_NO, KC_NO, KC_NO, KC_NO,     KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
+        LEAD_EXIT, G(KC_W), KC_NO, KC_NO, G(KC_T),     KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
         G(KC_7), G(KC_5), G(KC_3), G(KC_1), G(KC_9), G(KC_8), G(KC_0), G(KC_2), G(KC_4), G(KC_6),
         KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,            KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
                 KC_NO,   KC_NO,                          KC_NO,   KC_NO,
@@ -243,11 +243,10 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         }
     }
 
-    if (layer_state_is(_TABS)) {
-        if (!record->event.pressed) {
-            layer_move(_QWERTY);
-            return false;
-        }
+    if (layer_state_is(_TABS) && record->event.pressed && keycode != LEAD_EXIT) {
+        tap_code16(keycode);
+        layer_move(_QWERTY);
+        return false;
     }
 
     return true;
