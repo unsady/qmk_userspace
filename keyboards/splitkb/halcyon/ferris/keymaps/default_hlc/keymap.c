@@ -10,6 +10,8 @@ enum layers {
     _WIN,
     _GAME,
     _GAME_ESC,
+    _LEADER,
+    _TABS,
 };
 
 enum custom_keycodes {
@@ -17,6 +19,10 @@ enum custom_keycodes {
     MY_TMP,
     MY_LANG,
     NUMWORD,
+    LEAD_RAYCAST,
+    LEAD_EXIT,
+    LEAD_VOICE,
+    LEAD_TABS,
 };
 
 // NUM WORD state variables
@@ -33,7 +39,7 @@ bool is_num_key(uint16_t keycode) {
 #define SYM MO(_SYM)
 #define NAV LT(_NAV, KC_BSPC)
 #define SYM_SPC LT(_SYM, KC_SPC)
-#define SHRT MO(_SHRT)
+#define SHRT TO(_LEADER)
 #define NUM MO(_NUM)
 #define ADJUST MO(_ADJUST)
 #define WIN LM(_WIN, MOD_LGUI)
@@ -110,10 +116,24 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                 KC_NO, KC_NO,                            KC_NO, KC_NO,
         KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,         KC_NO, KC_NO, KC_NO, KC_NO, KC_NO
     ),
+    [_LEADER] = LAYOUT_ferris_hlc(
+        LEAD_EXIT, KC_NO, KC_NO, KC_NO, LEAD_TABS,  KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
+        LEAD_RAYCAST, KC_NO, KC_NO, KC_NO, KC_NO,   KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
+        KC_NO, KC_NO, KC_NO, LEAD_VOICE, KC_NO,   KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
+                KC_NO,   KC_NO,                        KC_NO,   KC_NO,
+        KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,          KC_NO, KC_NO, KC_NO, KC_NO, KC_NO
+    ),
+    [_TABS] = LAYOUT_ferris_hlc(
+        KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,            KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
+        G(KC_7), G(KC_5), G(KC_3), G(KC_1), G(KC_9), G(KC_8), G(KC_0), G(KC_2), G(KC_4), G(KC_6),
+        KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,            KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
+                KC_NO,   KC_NO,                          KC_NO,   KC_NO,
+        KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,            KC_NO, KC_NO, KC_NO, KC_NO, KC_NO
+    ),
 };
 #if defined(ENCODER_ENABLE) && defined(ENCODER_MAP_ENABLE)
 const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
-    [_QWERTY] = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_PGUP, KC_PGDN)}, [_NAV] = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_PGUP, KC_PGDN)}, [_SYM] = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_PGUP, KC_PGDN)}, [_NUM] = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_PGUP, KC_PGDN)}, [_SHRT] = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_PGUP, KC_PGDN)}, [_WIN] = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_PGUP, KC_PGDN)}, [_ADJUST] = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_PGUP, KC_PGDN)}, [_GAME] = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_PGUP, KC_PGDN)}, [_GAME_ESC] = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_PGUP, KC_PGDN)},
+    [_QWERTY] = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_PGUP, KC_PGDN)}, [_NAV] = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_PGUP, KC_PGDN)}, [_SYM] = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_PGUP, KC_PGDN)}, [_NUM] = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_PGUP, KC_PGDN)}, [_SHRT] = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_PGUP, KC_PGDN)}, [_WIN] = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_PGUP, KC_PGDN)}, [_ADJUST] = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_PGUP, KC_PGDN)}, [_GAME] = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_PGUP, KC_PGDN)}, [_GAME_ESC] = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_PGUP, KC_PGDN)}, [_LEADER] = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_PGUP, KC_PGDN)}, [_TABS] = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_PGUP, KC_PGDN)},
 };
 #endif // defined(ENCODER_ENABLE) && defined(ENCODER_MAP_ENABLE)
 
@@ -139,6 +159,28 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 } else {
                     layer_off(_NUM);
                 }
+            }
+            return false;
+        case LEAD_RAYCAST:
+            if (record->event.pressed) {
+                tap_code16(G(KC_SPC));
+                layer_move(_QWERTY);
+            }
+            return false;
+        case LEAD_EXIT:
+            if (record->event.pressed) {
+                layer_move(_QWERTY);
+            }
+            return false;
+        case LEAD_VOICE:
+            if (record->event.pressed) {
+                tap_code16(A(KC_SPC));
+                layer_move(_QWERTY);
+            }
+            return false;
+        case LEAD_TABS:
+            if (record->event.pressed) {
+                layer_move(_TABS);
             }
             return false;
         case MY_ARR:
@@ -198,6 +240,13 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             numword_enabled = false;
             layer_off(_NUM);
             return false;
+        }
+    }
+
+    // Auto-return from TABS layer after any key press
+    if (record->event.pressed && layer_state_is(_TABS)) {
+        if (keycode != KC_NO) {
+            layer_move(_QWERTY);
         }
     }
 
