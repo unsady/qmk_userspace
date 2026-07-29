@@ -23,10 +23,14 @@ enum custom_keycodes {
     LEAD_EXIT,
     LEAD_VOICE,
     LEAD_TABS,
+    LEAD_NUM,
+    LEAD_SAVE,
+    LEAD_BUILD,
 };
 
 // NUM WORD state variables
 static bool numword_enabled = false;
+static bool lead_num_enabled = false;
 
 // Helper function to check if a keycode is a number key
 bool is_num_key(uint16_t keycode) {
@@ -118,8 +122,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     ),
     [_LEADER] = LAYOUT_ferris_hlc(
         LEAD_EXIT, KC_NO, KC_NO, KC_NO, LEAD_TABS,  KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
-        LEAD_RAYCAST, KC_NO, KC_NO, KC_NO, KC_NO,   KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
-        KC_NO, KC_NO, KC_NO, LEAD_VOICE, KC_NO,   KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
+        LEAD_RAYCAST, LEAD_SAVE, LEAD_BUILD, KC_NO, KC_NO,   KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
+        KC_NO, LEAD_BUILD, KC_NO, LEAD_VOICE, LEAD_BUILD,   LEAD_NUM, KC_NO, KC_NO, KC_NO, KC_NO,
                 KC_NO,   KC_NO,                        KC_NO,   KC_NO,
         KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,          KC_NO, KC_NO, KC_NO, KC_NO, KC_NO
     ),
@@ -169,6 +173,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             return false;
         case LEAD_EXIT:
             if (record->event.pressed) {
+                lead_num_enabled = false;
                 layer_move(_QWERTY);
             }
             return false;
@@ -181,6 +186,24 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         case LEAD_TABS:
             if (record->event.pressed) {
                 layer_move(_TABS);
+            }
+            return false;
+        case LEAD_NUM:
+            if (record->event.pressed) {
+                lead_num_enabled = true;
+                layer_move(_NUM);
+            }
+            return false;
+        case LEAD_SAVE:
+            if (record->event.pressed) {
+                tap_code16(C(KC_S));
+                layer_move(_QWERTY);
+            }
+            return false;
+        case LEAD_BUILD:
+            if (record->event.pressed) {
+                tap_code16(C(KC_B));
+                layer_move(_QWERTY);
             }
             return false;
         case MY_ARR:
@@ -245,6 +268,13 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
     if (layer_state_is(_TABS) && record->event.pressed && keycode != LEAD_EXIT) {
         tap_code16(keycode);
+        layer_move(_QWERTY);
+        return false;
+    }
+
+    if (lead_num_enabled && record->event.pressed && keycode != LEAD_EXIT) {
+        tap_code16(keycode);
+        lead_num_enabled = false;
         layer_move(_QWERTY);
         return false;
     }
