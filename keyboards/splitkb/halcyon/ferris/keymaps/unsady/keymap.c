@@ -50,7 +50,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_NAV] = LAYOUT_split_3x5_2(
         G(KC_SPC),  HYPR(KC_W), HYPR(KC_E), HYPR(KC_R), HYPR(KC_T),    KC_PGUP,    KC_TAB,     KC_PGDN,    KC_BSPC,    KC_ESC,
         ONE_CTL,    ONE_ALT,    ONE_CMD,    ONE_SFT,    MY_LANG,       KC_LEFT,    KC_DOWN,    KC_UP,      KC_RGHT,    KC_ENT,
-        G(KC_Z),    G(KC_X),    G(KC_C),    G(KC_V),    C(KC_C),       G(S(KC_N)), QK_REP,     QK_REP,     CW_TOGG,    _______,
+        G(KC_Z),    G(KC_X),    G(KC_C),    G(KC_V),    C(KC_C),       G(S(KC_N)), QK_REP,     A(KC_BSPC), CW_TOGG,    _______,
                                             _______,    _______,       NUM,        WIN
     ),
     [_SYM] = LAYOUT_split_3x5_2(
@@ -162,6 +162,11 @@ bool combo_should_trigger(uint16_t combo_index, combo_t *combo, uint16_t keycode
 
 bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
     return keycode == NAV;
+}
+
+// Tap then hold NAV to auto-repeat Backspace; other dual-role keys always hold.
+uint16_t get_quick_tap_term(uint16_t keycode, keyrecord_t *record) {
+    return keycode == NAV ? 150 : QUICK_TAP_TERM;
 }
 
 // Taps a shortcut and leaves the leader layer.

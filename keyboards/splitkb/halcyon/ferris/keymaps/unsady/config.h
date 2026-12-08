@@ -1,6 +1,7 @@
 #pragma once
 
 #define QUICK_TAP_TERM 0
+#define QUICK_TAP_TERM_PER_KEY
 #define COMBO_SHOULD_TRIGGER
 #define HOLD_ON_OTHER_KEY_PRESS_PER_KEY
 #define ONESHOT_TAP_TOGGLE 2

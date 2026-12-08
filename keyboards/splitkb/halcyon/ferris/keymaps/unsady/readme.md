@@ -12,12 +12,16 @@ qmk userspace-compile                            # targets come from qmk.json
 
 Double-tap reset on a half and copy `splitkb_halcyon_ferris_rev1_unsady.uf2` to the `RPI-RP2` drive.
 
+## Backspace
+
+The left inner thumb is Backspace on tap and `_NAV` on hold. Tap it and hold it again within 150 ms to auto-repeat Backspace. `_NAV` + `,` deletes a word.
+
 ## Layers
 
 | Layer       | How to reach                     | Contents                                                         |
 | ----------- | -------------------------------- | ---------------------------------------------------------------- |
 | `_QWERTY`   | base                             | Letters; thumbs: Leader, Backspace/NAV, Space/SYM, one-shot Shift |
-| `_NAV`      | hold left inner thumb            | Vim arrows, one-shot mods, Cmd+Z/X/C/V, Tab/Esc/Enter, Caps Word  |
+| `_NAV`      | hold left inner thumb            | Vim arrows, one-shot mods, Cmd+Z/X/C/V, Tab/Esc/Enter, Caps Word, Alt+Backspace (`,`) |
 | `_SYM`      | hold Space, or D+F / J+K / J+L   | Brackets and symbols                                              |
 | `_NUM`      | NAV + right inner thumb          | Digits on the home row: `7 5 3 1 9 · 8 0 2 4 6`                   |
 | `_WIN`      | NAV + right outer thumb, or H+J  | Cmd held: app/window switching                                    |
