@@ -42,3 +42,12 @@ The left inner thumb is Backspace on tap and `_NAV` on hold. Tap it and hold it 
 | U+O        | `=>`                        |
 | Y+P        | RGB toggle                  |
 | NAV + key  | Digit at that key on `_NUM` |
+
+## Key log
+
+The firmware prints every key event to the QMK console. To collect and review it:
+
+```sh
+tools/keylog/record.sh             # keep running; writes ~/.local/share/ferris-keylog/YYYY-MM-DD.log
+tools/keylog/analyze.py            # layer use, deletions, digit entry, combos, same-finger bigrams
+```

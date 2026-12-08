@@ -169,6 +169,14 @@ uint16_t get_quick_tap_term(uint16_t keycode, keyrecord_t *record) {
     return keycode == NAV ? 150 : QUICK_TAP_TERM;
 }
 
+#ifdef CONSOLE_ENABLE
+// One line per key event for tools/keylog: time, matrix position, layer,
+// press/release, tap count, resolved keycode and whether a combo produced it.
+static void log_key(uint16_t keycode, keyrecord_t *record) {
+    uprintf("kl %lu %u %u %u %c %u %04X %c\n", (unsigned long)timer_read32(), record->event.key.row, record->event.key.col, get_highest_layer(layer_state), record->event.pressed ? 'p' : 'r', record->tap.count, keycode, record->event.type == COMBO_EVENT ? 'c' : 'k');
+}
+#endif
+
 // Taps a shortcut and leaves the leader layer.
 static bool lead_tap(uint16_t shortcut, keyrecord_t *record) {
     if (record->event.pressed) {
@@ -179,6 +187,10 @@ static bool lead_tap(uint16_t shortcut, keyrecord_t *record) {
 }
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+#ifdef CONSOLE_ENABLE
+    log_key(keycode, record);
+#endif
+
     switch (keycode) {
         case LEAD_RAYCAST:
             return lead_tap(G(KC_SPC), record);
