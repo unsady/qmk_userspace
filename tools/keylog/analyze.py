@@ -18,7 +18,7 @@ MATRIX = [(0, 4), (0, 3), (0, 2), (0, 1), (0, 0), (4, 0), (4, 1), (4, 2), (4, 3)
           (1, 4), (1, 3), (1, 2), (1, 1), (1, 0), (5, 0), (5, 1), (5, 2), (5, 3), (5, 4),
           (2, 4), (2, 3), (2, 2), (2, 1), (2, 0), (6, 0), (6, 1), (6, 2), (6, 3), (6, 4),
           (3, 1), (3, 0), (7, 0), (7, 1)]
-BASE = list("qwertyuiopasdfghjkl;zxcvbnm,./") + ["LEADER", "NAV", "SPC/SYM", "OSM_SFT"]
+BASE = list("qwertyuiopasdfghjkl;zxcvbnm,./") + ["BSPC", "LANG/NAV", "SPC/SYM", "OSM_SFT"]
 FINGERS = ["Lp", "Lr", "Lm", "Li", "Li", "Ri", "Ri", "Rm", "Rr", "Rp"]
 POS = {}
 for i, rc in enumerate(MATRIX):
@@ -34,6 +34,7 @@ BASIC.update({0x1E + i: str((i + 1) % 10) for i in range(10)})
 MODS = [(0x01, "C"), (0x02, "S"), (0x04, "A"), (0x08, "G")]
 DIGITS = {0x1E + i for i in range(10)}
 BSPC = 0x2A
+MY_LANG = 0x7E40 + CUSTOM.index("MY_LANG")
 
 
 def mods_name(m):
@@ -56,6 +57,8 @@ def kc_name(kc):
         return f"MO({LAYERS[kc & 0x1F]})"
     if 0x52A0 <= kc < 0x52C0:
         return f"OSM({mods_name(kc & 0x1F)})"
+    if kc == 0x7842:
+        return "RGB_TOGGLE"
     if kc == 0x7C79:
         return "REPEAT"
     if kc == 0x7C73:
@@ -68,7 +71,8 @@ def kc_name(kc):
 def tapped_code(kc, tap_count):
     """The keycode a key produced: the tap code of a tapped LT, else itself."""
     if 0x4000 <= kc < 0x5000 and tap_count:
-        return kc & 0xFF
+        # An LT without a tap code is the NAV thumb, whose tap switches the language.
+        return kc & 0xFF or MY_LANG
     return kc
 
 
