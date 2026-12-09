@@ -13,7 +13,6 @@ enum layers {
     _GAME,
     _GAME_ESC,
     _LEADER,
-    _TABS,
 };
 
 enum custom_keycodes {
@@ -22,7 +21,6 @@ enum custom_keycodes {
     LEAD_RAYCAST,
     LEAD_EXIT,
     LEAD_VOICE,
-    LEAD_TABS,
     LEAD_NUM,
     LEAD_SAVE,
     LEAD_BUILD,
@@ -72,11 +70,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_NO,      RM_PREV,    RM_HUED,    RM_SATD,    RM_VALD,       RM_SPDD,    MS_WHLL,    MS_WHLD,    MS_WHLR,    KC_NO,
                                             _______,    _______,       _______,    _______
     ),
-    // Held with Cmd (see WIN): app and window switching.
+    // Held with Cmd (see WIN): tabs, apps and windows.
     [_WIN] = LAYOUT_split_3x5_2(
         KC_1,       KC_2,       KC_3,       KC_4,       KC_5,          KC_NO,      KC_NO,      KC_NO,      KC_NO,      KC_NO,
         KC_GRV,     S(KC_TAB),  KC_Q,       KC_TAB,     KC_NO,         KC_NO,      KC_NO,      KC_NO,      KC_NO,      KC_NO,
-        KC_NO,      KC_NO,      KC_NO,      KC_NO,      KC_NO,         KC_NO,      KC_NO,      KC_NO,      KC_NO,      KC_NO,
+        KC_W,       KC_NO,      S(KC_LBRC), S(KC_RBRC), KC_T,          KC_NO,      KC_NO,      KC_NO,      KC_NO,      KC_NO,
                                             _______,    _______,       _______,    _______
     ),
     [_GAME] = LAYOUT_split_3x5_2(
@@ -93,16 +91,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     ),
     // Entered with TO(): every action returns to _QWERTY.
     [_LEADER] = LAYOUT_split_3x5_2(
-        LEAD_EXIT,  KC_NO,      KC_NO,      KC_NO,      LEAD_TABS,     KC_NO,      KC_NO,      KC_NO,      KC_NO,      KC_NO,
+        LEAD_EXIT,  KC_NO,      KC_NO,      KC_NO,      KC_NO,         KC_NO,      KC_NO,      KC_NO,      KC_NO,      KC_NO,
         LEAD_RAYCAST,LEAD_SAVE, LEAD_BUILD, KC_NO,      KC_NO,         KC_NO,      KC_NO,      KC_NO,      KC_NO,      KC_NO,
         KC_NO,      LEAD_BUILD, KC_NO,      LEAD_VOICE, LEAD_BUILD,    LEAD_NUM,   KC_NO,      KC_NO,      KC_NO,      KC_NO,
-                                            KC_NO,      KC_NO,         KC_NO,      KC_NO
-    ),
-    // One-shot: any key returns to _QWERTY (see process_record_user).
-    [_TABS] = LAYOUT_split_3x5_2(
-        LEAD_EXIT,  G(KC_W),    KC_NO,      KC_NO,      G(KC_T),       KC_NO,      KC_NO,      KC_NO,      KC_NO,      KC_NO,
-        G(KC_7),    G(KC_5),    G(KC_3),    G(KC_1),    G(KC_9),       G(KC_8),    G(KC_0),    G(KC_2),    G(KC_4),    G(KC_6),
-        KC_NO,      KC_NO,      KC_NO,      KC_NO,      KC_NO,         KC_NO,      KC_NO,      KC_NO,      KC_NO,      KC_NO,
                                             KC_NO,      KC_NO,         KC_NO,      KC_NO
     ),
 };
@@ -172,18 +163,18 @@ bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
 }
 
 // Layers that stay on after their key is released show the keys that leave
-// them in red. Leader and its tab layer also tint the board and darken
+// them in red. Leader also tints the board orange and darkens
 // keys that do nothing, so it is clear the next key is a command.
 bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     uint8_t layer = get_highest_layer(layer_state);
-    if (layer != _LEADER && layer != _TABS && layer != _ADJUST && layer != _GAME) {
+    if (layer != _LEADER && layer != _ADJUST && layer != _GAME) {
         return false;
     }
 
     uint8_t brightness = rgb_matrix_get_val();
-    if (layer == _LEADER || layer == _TABS) {
+    if (layer == _LEADER) {
         // Same brightness as the normal lighting.
-        HSV hsv   = layer == _LEADER ? (HSV){HSV_ORANGE} : (HSV){HSV_PURPLE};
+        HSV hsv   = {HSV_ORANGE};
         hsv.v     = brightness;
         RGB color = hsv_to_rgb(hsv);
         for (uint8_t i = led_min; i < led_max; i++) {
@@ -201,7 +192,7 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
             uint16_t keycode = keymap_key_to_keycode(layer, (keypos_t){.row = row, .col = col});
             if (keycode == TO(_QWERTY) || keycode == LEAD_EXIT) {
                 rgb_matrix_set_color(led, brightness, 0, 0);
-            } else if (keycode == KC_NO && (layer == _LEADER || layer == _TABS)) {
+            } else if (keycode == KC_NO && layer == _LEADER) {
                 rgb_matrix_set_color(led, RGB_OFF);
             }
         }
@@ -261,11 +252,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 layer_move(_QWERTY);
             }
             return false;
-        case LEAD_TABS:
-            if (record->event.pressed) {
-                layer_move(_TABS);
-            }
-            return false;
         case LEAD_NUM:
             if (record->event.pressed) {
                 lead_num_enabled = true;
@@ -284,8 +270,8 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             return false;
     }
 
-    // _TABS and the one-shot number from the leader handle a single key, then return to _QWERTY.
-    if (record->event.pressed && (layer_state_is(_TABS) || lead_num_enabled)) {
+    // The one-shot number from the leader handles a single key, then returns to _QWERTY.
+    if (record->event.pressed && lead_num_enabled) {
         tap_code16(keycode);
         lead_num_enabled = false;
         layer_move(_QWERTY);

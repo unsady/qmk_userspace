@@ -10,8 +10,8 @@ import os
 import sys
 
 # Must match `enum layers` and `enum custom_keycodes` in keymap.c.
-LAYERS = ["QWERTY", "NAV", "SYM", "NUM", "ADJUST", "WIN", "GAME", "GAME_ESC", "LEADER", "TABS"]
-CUSTOM = ["MY_ARR", "MY_LANG", "LEAD_RAYCAST", "LEAD_EXIT", "LEAD_VOICE", "LEAD_TABS", "LEAD_NUM", "LEAD_SAVE", "LEAD_BUILD"]
+LAYERS = ["QWERTY", "NAV", "SYM", "NUM", "ADJUST", "WIN", "GAME", "GAME_ESC", "LEADER"]
+CUSTOM = ["MY_ARR", "MY_LANG", "LEAD_RAYCAST", "LEAD_EXIT", "LEAD_VOICE", "LEAD_NUM", "LEAD_SAVE", "LEAD_BUILD"]
 
 # LAYOUT_split_3x5_2 order -> matrix (row, col), from the keyboard's info.json.
 MATRIX = [(0, 4), (0, 3), (0, 2), (0, 1), (0, 0), (4, 0), (4, 1), (4, 2), (4, 3), (4, 4),
