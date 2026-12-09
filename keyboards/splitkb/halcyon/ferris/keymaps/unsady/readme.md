@@ -26,7 +26,7 @@ The left inner thumb switches the input language on tap and is `_NAV` on hold.
 | `_NAV`      | hold left inner thumb            | Vim arrows, one-shot mods, Cmd+Z/X/C/V, Tab/Esc/Enter, Caps Word, Alt+Backspace (`,`) |
 | `_SYM`      | hold Space, or D+F / J+K / J+L   | Brackets and symbols                                              |
 | `_NUM`      | NAV + right inner thumb          | Digits on the home row: `7 5 3 1 9 · 8 0 2 4 6`                   |
-| `_WIN`      | NAV + right outer thumb, or H+J  | Cmd held: tabs 1–5 (Q–T), close/prev/next/new tab (Z C V B), apps and windows |
+| `_WIN`      | NAV + right outer thumb, or H+J  | Cmd held. Top: tabs 1–5. Home: windows, prev app, quit, next app, Raycast. Bottom: reopen, prev tab, close, next tab, new tab |
 | `_LEADER`   | X+C, keys glow orange            | One-shot actions: Raycast, voice, save, build, one digit          |
 | `_ADJUST`   | Z+P                              | RGB and mouse keys                                                |
 | `_GAME`     | Q+/                              | Plain keys, no combos; Esc thumb gives digits                     |

@@ -70,11 +70,12 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_NO,      RM_PREV,    RM_HUED,    RM_SATD,    RM_VALD,       RM_SPDD,    MS_WHLL,    MS_WHLD,    MS_WHLR,    KC_NO,
                                             _______,    _______,       _______,    _______
     ),
-    // Held with Cmd (see WIN): tabs, apps and windows.
+    // Held with Cmd (see WIN). Home row acts on apps, bottom row on tabs,
+    // with the same finger per action: previous, close, next, new.
     [_WIN] = LAYOUT_split_3x5_2(
         KC_1,       KC_2,       KC_3,       KC_4,       KC_5,          KC_NO,      KC_NO,      KC_NO,      KC_NO,      KC_NO,
-        KC_GRV,     S(KC_TAB),  KC_Q,       KC_TAB,     KC_NO,         KC_NO,      KC_NO,      KC_NO,      KC_NO,      KC_NO,
-        KC_W,       KC_NO,      S(KC_LBRC), S(KC_RBRC), KC_T,          KC_NO,      KC_NO,      KC_NO,      KC_NO,      KC_NO,
+        KC_GRV,     S(KC_TAB),  KC_Q,       KC_TAB,     KC_SPC,        KC_NO,      KC_NO,      KC_NO,      KC_NO,      KC_NO,
+        S(KC_T),    S(KC_LBRC), KC_W,       S(KC_RBRC), KC_T,          KC_NO,      KC_NO,      KC_NO,      KC_NO,      KC_NO,
                                             _______,    _______,       _______,    _______
     ),
     [_GAME] = LAYOUT_split_3x5_2(
