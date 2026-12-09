@@ -29,7 +29,8 @@ enum custom_keycodes {
 };
 
 #define LEADER   TO(_LEADER)
-#define NAV      LT(_NAV, KC_BSPC)
+// Tap switches the input language (see process_record_user), hold is _NAV.
+#define NAV      LT(_NAV, KC_NO)
 #define SYM_SPC  LT(_SYM, KC_SPC)
 #define NUM      MO(_NUM)
 #define WIN      LM(_WIN, MOD_LGUI)
@@ -45,7 +46,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_Q,       KC_W,       KC_E,       KC_R,       KC_T,          KC_Y,       KC_U,       KC_I,       KC_O,       KC_P,
         KC_A,       KC_S,       KC_D,       KC_F,       KC_G,          KC_H,       KC_J,       KC_K,       KC_L,       KC_SCLN,
         KC_Z,       KC_X,       KC_C,       KC_V,       KC_B,          KC_N,       KC_M,       KC_COMM,    KC_DOT,     KC_SLSH,
-                                            LEADER,     NAV,           SYM_SPC,    ONE_SFT
+                                            KC_BSPC,    NAV,           SYM_SPC,    ONE_SFT
     ),
     [_NAV] = LAYOUT_split_3x5_2(
         G(KC_SPC),  HYPR(KC_W), HYPR(KC_E), HYPR(KC_R), HYPR(KC_T),    KC_PGUP,    KC_TAB,     KC_PGDN,    KC_BSPC,    KC_ESC,
@@ -116,6 +117,7 @@ const uint16_t PROGMEM arr_combo[]       = {KC_U, KC_O, COMBO_END};
 const uint16_t PROGMEM adjust_combo[]    = {KC_Z, KC_P, COMBO_END};
 const uint16_t PROGMEM game_combo[]      = {KC_Q, KC_SLSH, COMBO_END};
 const uint16_t PROGMEM rm_toggle_combo[] = {KC_Y, KC_P, COMBO_END};
+const uint16_t PROGMEM leader_combo[]    = {KC_X, KC_C, COMBO_END};
 
 // Digits: hold NAV and press the key that has the digit on _NUM.
 const uint16_t PROGMEM num_1_combo[] = {NAV, KC_F, COMBO_END};
@@ -140,6 +142,7 @@ combo_t key_combos[] = {
     COMBO(adjust_combo, TO(_ADJUST)),
     COMBO(game_combo, TO(_GAME)),
     COMBO(rm_toggle_combo, RM_TOGG),
+    COMBO(leader_combo, LEADER),
 
     COMBO(num_1_combo, KC_1),
     COMBO(num_2_combo, KC_2),
@@ -152,6 +155,10 @@ combo_t key_combos[] = {
     COMBO(num_9_combo, KC_9),
     COMBO(num_0_combo, KC_0),
 };
+
+// Shift+Backspace deletes a word; works after the one-shot Shift too.
+const key_override_t word_delete_override = ko_make_basic(MOD_MASK_SHIFT, KC_BSPC, A(KC_BSPC));
+const key_override_t *key_overrides[] = {&word_delete_override};
 // clang-format on
 
 static bool lead_num_enabled = false;
@@ -164,9 +171,36 @@ bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
     return keycode == NAV;
 }
 
-// Tap then hold NAV to auto-repeat Backspace; other dual-role keys always hold.
-uint16_t get_quick_tap_term(uint16_t keycode, keyrecord_t *record) {
-    return keycode == NAV ? 150 : QUICK_TAP_TERM;
+// Leader and its tab layer light up so it is clear the next key is a command.
+bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
+    uint8_t layer = get_highest_layer(layer_state);
+    if (layer != _LEADER && layer != _TABS) {
+        return false;
+    }
+
+    RGB color = layer == _LEADER ? (RGB){RGB_ORANGE} : (RGB){RGB_PURPLE};
+    for (uint8_t i = led_min; i < led_max; i++) {
+        rgb_matrix_set_color(i, color.r / 2, color.g / 2, color.b / 2);
+    }
+    // Keys that do nothing on this layer stay dark.
+    for (uint8_t row = 0; row < MATRIX_ROWS; row++) {
+        for (uint8_t col = 0; col < MATRIX_COLS; col++) {
+            uint8_t led = g_led_config.matrix_co[row][col];
+            if (led >= led_min && led < led_max && led != NO_LED && keymap_key_to_keycode(layer, (keypos_t){.row = row, .col = col}) == KC_NO) {
+                rgb_matrix_set_color(led, RGB_OFF);
+            }
+        }
+    }
+    return false;
+}
+
+static void switch_language(void) {
+    // Ctrl+Space switches the macOS input source; it needs slow timing.
+    register_code(KC_LCTL);
+    wait_ms(10);
+    tap_code_delay(KC_SPC, 10);
+    wait_ms(10);
+    unregister_code(KC_LCTL);
 }
 
 #ifdef CONSOLE_ENABLE
@@ -192,6 +226,12 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 #endif
 
     switch (keycode) {
+        case NAV:
+            if (record->tap.count && record->event.pressed) {
+                switch_language();
+                return false;
+            }
+            return true;
         case LEAD_RAYCAST:
             return lead_tap(G(KC_SPC), record);
         case LEAD_VOICE:
@@ -223,13 +263,8 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             }
             return false;
         case MY_LANG:
-            // Ctrl+Space switches the macOS input source; it needs slow timing.
             if (record->event.pressed) {
-                register_code(KC_LCTL);
-                wait_ms(10);
-                tap_code_delay(KC_SPC, 10);
-                wait_ms(10);
-                unregister_code(KC_LCTL);
+                switch_language();
             }
             return false;
     }
