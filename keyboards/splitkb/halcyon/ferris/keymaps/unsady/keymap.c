@@ -178,9 +178,12 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
         return false;
     }
 
-    RGB color = layer == _LEADER ? (RGB){RGB_ORANGE} : (RGB){RGB_PURPLE};
+    // Same brightness as the normal lighting.
+    HSV hsv   = layer == _LEADER ? (HSV){HSV_ORANGE} : (HSV){HSV_PURPLE};
+    hsv.v     = rgb_matrix_get_val();
+    RGB color = hsv_to_rgb(hsv);
     for (uint8_t i = led_min; i < led_max; i++) {
-        rgb_matrix_set_color(i, color.r / 2, color.g / 2, color.b / 2);
+        rgb_matrix_set_color(i, color.r, color.g, color.b);
     }
     // Keys that do nothing on this layer stay dark.
     for (uint8_t row = 0; row < MATRIX_ROWS; row++) {
