@@ -32,6 +32,10 @@ The left inner thumb switches the input language on tap and is `_NAV` on hold.
 | `_ADJUST`   | Z+P                              | RGB and mouse keys                                                |
 | `_GAME`     | Q+/                              | Plain keys, no combos; Esc thumb gives digits                     |
 
+## Lighting
+
+On layers that stay on after their key is released (`_LEADER`, `_TABS`, `_ADJUST`, `_GAME`) the keys that return to `_QWERTY` glow red. `_LEADER` and `_TABS` also tint the board orange and purple and darken keys that do nothing there.
+
 ## Combos
 
 | Keys       | Output                      |

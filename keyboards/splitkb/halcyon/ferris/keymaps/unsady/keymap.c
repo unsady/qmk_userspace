@@ -171,25 +171,37 @@ bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
     return keycode == NAV;
 }
 
-// Leader and its tab layer light up so it is clear the next key is a command.
+// Layers that stay on after their key is released show the keys that leave
+// them in red. Leader and its tab layer also tint the board and darken
+// keys that do nothing, so it is clear the next key is a command.
 bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     uint8_t layer = get_highest_layer(layer_state);
-    if (layer != _LEADER && layer != _TABS) {
+    if (layer != _LEADER && layer != _TABS && layer != _ADJUST && layer != _GAME) {
         return false;
     }
 
-    // Same brightness as the normal lighting.
-    HSV hsv   = layer == _LEADER ? (HSV){HSV_ORANGE} : (HSV){HSV_PURPLE};
-    hsv.v     = rgb_matrix_get_val();
-    RGB color = hsv_to_rgb(hsv);
-    for (uint8_t i = led_min; i < led_max; i++) {
-        rgb_matrix_set_color(i, color.r, color.g, color.b);
+    uint8_t brightness = rgb_matrix_get_val();
+    if (layer == _LEADER || layer == _TABS) {
+        // Same brightness as the normal lighting.
+        HSV hsv   = layer == _LEADER ? (HSV){HSV_ORANGE} : (HSV){HSV_PURPLE};
+        hsv.v     = brightness;
+        RGB color = hsv_to_rgb(hsv);
+        for (uint8_t i = led_min; i < led_max; i++) {
+            rgb_matrix_set_color(i, color.r, color.g, color.b);
+        }
     }
-    // Keys that do nothing on this layer stay dark.
+
     for (uint8_t row = 0; row < MATRIX_ROWS; row++) {
         for (uint8_t col = 0; col < MATRIX_COLS; col++) {
             uint8_t led = g_led_config.matrix_co[row][col];
-            if (led >= led_min && led < led_max && led != NO_LED && keymap_key_to_keycode(layer, (keypos_t){.row = row, .col = col}) == KC_NO) {
+            if (led == NO_LED || led < led_min || led >= led_max) {
+                continue;
+            }
+
+            uint16_t keycode = keymap_key_to_keycode(layer, (keypos_t){.row = row, .col = col});
+            if (keycode == TO(_QWERTY) || keycode == LEAD_EXIT) {
+                rgb_matrix_set_color(led, brightness, 0, 0);
+            } else if (keycode == KC_NO && (layer == _LEADER || layer == _TABS)) {
                 rgb_matrix_set_color(led, RGB_OFF);
             }
         }
